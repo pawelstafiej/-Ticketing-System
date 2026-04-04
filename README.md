@@ -49,7 +49,7 @@ The project utilizes the Ruby ecosystem and modern frontend tooling to minimize 
 ### 🗄️ Database & Modeling
 | Technology / Gem | Role & Justification |
 | :--- | :--- |
-| **PostgreSQL** | Primary relational database. Chosen for its excellent performance and native support for advanced data types (e.g., JSONB for audit logs). |
+| **SQLite** | Primary relational database. Chosen for its zero-configuration setup, portability, and simplicity. It stores the entire database as a single cross-platform file, making it incredibly easy for new developers to spin up the project without needing to configure or host a separate database server. |
 | **AASM** | State Machine that controls the ticket lifecycle. It guarantees logically correct transitions between statuses (e.g., from *Open* to *Closed*). |
 | **Discard** | Provides a "Soft Delete" mechanism. Deleted tickets or users disappear from the UI but remain in the database for audit recovery purposes. |
 
