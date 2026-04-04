@@ -1,41 +1,77 @@
-# README
+# 🎫 Support Ticketing System
 
-Support Ticket Management System
+![Ruby](https://img.shields.io/badge/Ruby-3.x-CC342D?style=for-the-badge&logo=ruby&logoColor=white)
+![Rails](https://img.shields.io/badge/Rails-7.x-CC0000?style=for-the-badge&logo=rubyonrails&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14.x-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)
 
-Technical Architecture & Features
- 
- This application is built with a focus on scalability, maintainability, and a seamless user experience. Below is a detailed breakdown of the technologies and logic governing the system. 
+> **A comprehensive web-based Helpdesk application** designed to manage support requests, track task statuses, and facilitate communication between Clients and the Support Team. The project emphasizes high performance, security, and a modern user interface.
 
- 1. Database & Data Modeling
-  The system utilizes PostgreSQL as its primary relational database, chosen for its reliability and advanced indexing capabilities.
-    - Relational Structure: The core consists of Users, Tickets, Comments, and Attachments.
-    - State Management: Ticket statuses and priorities are handled using ActiveRecord Enums, ensuring data integrity and providing readable scopes (e.g., Ticket.urgent.open).
-    - Audit Trail: Every change to a ticket is logged in an Activities table, providing a full history of status transitions and ownership changes.
- 2. Core Dependencies (Ruby Gems)
-  The project leverages the Ruby ecosystem's most trusted libraries to handle complex logic:
-    - Authentication & Security: Devise: Manages user sessions, registration, and secure password recovery.
-        Pundit: Implements Role-Based Access Control (RBAC). It ensures that Customers can only view their own tickets, while Agents and Admins have broader access.
-    - Bussiness Logic
-        - AASM (State Machines): Controls the ticket lifecycle. It defines valid transitions (e.g., a ticket cannot go from "Resolved" to "In Progress" without being "Reopened").
-        - Discard: Implements "soft deletes," allowing records to be recovered if accidentally removed
-    - Efficiency & Search
-        - Ransack: Powers the advanced filtering system on the agent dashboard.
-        - Pagy: A high-performance pagination gem used to handle thousands of tickets without slowing down the UI.
-        - Sidekiq: Processes background jobs like sending notification emails and generating weekly reports.
- 3. Frontend & User Experience
-  The Hotwire stack is utilized (standard in modern Rails) to create a "Single Page App" feel without the complexity of heavy JavaScript frameworks.
-    - Turbo Streams: Used to push real-time updates to the dashboard. When a new ticket is created, it appears on the Agent's screen instantly without a page refresh.
-    - Stimulus JS: Handles small, client-side interactions like auto-expanding textareas or dynamic dropdowns.
-    - Tailwind CSS: A utility-first CSS framework used for a clean, professional, and fully responsive User Interface.
- 4. Key Functional Modules
-    - Module --- Technical Implementation
-    - SLA Engine --- Background logic that calculates "Time To Resolution" based on bussiness hours and priority.
-    - Action Mailer --- Integrated email system that notifies users of status changes and allows replying to tickets via email
-    - Active Storage --- Handles secure file uploads for logs, screenshots, and PDFs, integrated with AWS S3 for production
-    - Dashboard Analytics --- Aggregated queries that provide a bird's-eye view of ticket volume, average resolution time, and agent performance.
+---
 
+## 📖 Table of Contents
+1. [Main Features](#-main-features)
+2. [System Architecture](#-system-architecture)
+3. [Detailed Tech Stack](#-detailed-tech-stack)
+4. [Installation & Setup](#-installation--setup)
+5. [Roadmap](#-roadmap)
+6. [License & Contact](#-license)
 
-Future Technical Roadmap
-    - API Layer: Implementing a RESTful API with Jbuilder for mobile app integration.
-    - Full-Text Search: Moving from basic SQL filters to Elasticsearch for faster searching across thousands of ticket descriptions.
-    - AI Auto-Tagging: Integration with a machine learning model to automatically categorize tickets based on their description.
+---
+
+## ✨ Main Features
+
+The system is designed to handle the entire lifecycle of a support ticket.
+
+| Module | Feature Description |
+| :--- | :--- |
+| **Ticket Management** | Create, edit, and close tickets with attachment support. |
+| **Status Control** | Automated and manual state transitions (e.g., *New* ➔ *In Progress* ➔ *Pending* ➔ *Resolved*). |
+| **Priority System** | Task categorization by urgency (Low, Medium, High, Critical). |
+| **Communication** | Threaded comment system visible to clients, plus internal notes (for agents only). |
+| **Roles & Permissions** | Isolated views for roles: `Customer` (sees only their tickets), `Agent` (handles queues), and `Admin` (manages the system). |
+| **SLA Module** | Calculates Target Response Time based on the defined ticket priority. |
+
+---
+
+## 🏗 System Architecture
+
+The application relies on a classic Model-View-Controller (MVC) design pattern enriched with modern server-side rendering and asynchronous processing. 
+
+Business logic is strictly isolated in the models, authorization policies control access to the views, and resource-intensive tasks (like sending emails or generating reports) are offloaded to background queues to maintain a snappy user experience.
+
+---
+
+## 🛠 Detailed Tech Stack
+
+The project utilizes the Ruby ecosystem and modern frontend tooling to minimize client-side logic while maintaining full interactivity (SPA-like approach).
+
+### 🗄️ Database & Modeling
+| Technology / Gem | Role & Justification |
+| :--- | :--- |
+| **PostgreSQL** | Primary relational database. Chosen for its excellent performance and native support for advanced data types (e.g., JSONB for audit logs). |
+| **AASM** | State Machine that controls the ticket lifecycle. It guarantees logically correct transitions between statuses (e.g., from *Open* to *Closed*). |
+| **Discard** | Provides a "Soft Delete" mechanism. Deleted tickets or users disappear from the UI but remain in the database for audit recovery purposes. |
+
+### 🔒 Security & Business Logic
+| Technology / Gem | Role & Justification |
+| :--- | :--- |
+| **Devise** | The industry standard for authentication in Ruby. Secures the login process, registration, and safe password resets. |
+| **Pundit** | Implements Role-Based Access Control (RBAC). It defines exactly what resources a specific user role can view or modify. |
+| **Sidekiq + Redis** | `Sidekiq` handles background jobs, while `Redis` serves as the in-memory data store for these queues. Used for sending asynchronous email notifications without blocking the UI. |
+
+### 🎨 Frontend & UX
+| Technology / Gem | Role & Justification |
+| :--- | :--- |
+| **Hotwire (Turbo + Stimulus)** | Enables rapid rendering and partial page updates (e.g., adding a new comment) without full page reloads and without the overhead of complex JS frameworks. |
+| **Tailwind CSS** | A utility-first CSS framework ensuring rapid UI development that is highly customizable and fully responsive (Mobile-first). |
+| **Ransack & Pagy** | `Ransack` provides a powerful filtering and search engine in the Agent Dashboard, while `Pagy` ensures extremely fast pagination of large data sets. |
+
+---
+
+## 🚀 Installation & Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/Your-Profile/support-ticketing-system.git](https://github.com/Your-Profile/support-ticketing-system.git)
+   cd support-ticketing-system
